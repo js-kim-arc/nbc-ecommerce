@@ -39,6 +39,65 @@ Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
 
 ---
 
+## Category
+여러 Product를 하나의 주제로 묶어 관리하는 상품 분류 단위를 모델링한다.
+
+### 설명(도메인 역할- srp)
+Category는 전자제품·식품처럼 의미 있는 기준으로 상품을 분류하고(카테고링),
+CommerceSystem이 상품을 카테고리 단위로 탐색할 수 있도록 돕는 관리 역할.
+
+기존에 CommerceSystem이 직접 보유하던 `List<Product>` 책임을 Category가 위임받는다.
+CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한다.
+
+### 속성
+- `name`     : 카테고리 이름
+- `products` : 카테고리에 속한 상품 목록 (`List<Product>`, 회사가 가진 상품)
+
+### 행위
+- `Category(String name, List<Product> products)` : 카테고리 생성
+- `getName()`     : 카테고리 이름 반환
+- `getProducts()` : 상품 목록 반환
+
+### 규칙
+- 카테고리 이름은 비어 있으면 안 된다.
+- 상품이 없는 카테고리도 생성 가능하다. (빈 리스트 허용)
+- Category는 자신이 속한 CommerceSystem을 알지 못한다. (단방향 참조: CommerceSystem → Category)
+
+---
+
+## Customer
+고객 정보를 표현하고 관리하는 도메인 단위를 모델링한다.
+
+### 설명
+Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현하며(고객 데이터),
+고객명·이메일·등급을 관리하는 책임을 가진다.
+
+현 단계에서는 필드 정의 및 객체 생성까지만 구현하며,
+고객 기반 기능 확장을 위한 기반 클래스로 활용된다.
+
+### 속성
+- `name`  : 고객명
+- `email` : 이메일
+- `grade` : 등급 (예: BRONZE, SILVER, GOLD)
+
+### 행위
+- `Customer(String name, String email, String grade)` : 고객 생성
+- `getName()`  : 고객명 반환
+- `getEmail()` : 이메일 반환
+- `getGrade()` : 등급 반환
+
+### 규칙
+- 고객명과 이메일은 비어 있으면 안 된다.
+- `grade`는 빈 문자열도 허용한다. (등급 미지정 고객 허용)
+- Customer는 현재 다른 도메인 객체를 참조하지 않는다.
+
+### 검증
+- `name`이 `null` 또는 blank이면 생성할 수 없다.
+- `email`이 `null` 또는 blank이면 생성할 수 없다.
+- `grade`는 `null`이면 안 되지만 빈 문자열은 허용한다.
+
+---
+
 ## CommerceSystem
 커머스 플랫폼의 비즈니스 흐름 전체를 관리하는 클래스
 
@@ -97,12 +156,26 @@ Step 1·2에서 임시로 담당하던 입력·출력·흐름 제어 책임을 C
 
 결론: **값 객체(Value Holder) 수준의 도메인 단위** (이후 Step에서 행위 추가 예정)
 
+## Category 클래스
+### 책임
+- 연관된 상품들을 하나의 분류 단위로 묶어 소유한다.
+- 카테고리 이름과 상품 목록을 외부에 제공한다.
+- CommerceSystem이 직접 Product 리스트를 보유하지 않도록 책임을 분리한다.
+
 ## CommerceSystem 클래스
 ### 책임
 - 상품 목록을 필드로 소유하고 관리한다.
 - 상품 목록을 콘솔에 출력한다.
 - 사용자 입력을 받아 흐름을 분기한다.
 - 프로그램 종료를 제어한다.
+
+## Customer 클래스
+### 책임
+- 고객 한 명을 표현하는 데이터를 하나의 단위로 응집시킨다.
+- 자신의 속성 값을 외부에 제공한다.
+
+
+
 
 ## Main 클래스
 ### 책임
