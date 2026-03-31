@@ -1,5 +1,6 @@
 package src.CommerceSystem.domain;
 
+import src.Category.domain.Category;
 import src.Product.domain.Product;
 
 import java.util.List;
@@ -7,10 +8,11 @@ import java.util.Scanner;
 
 public class CommerceSystem {
 
-    List<Product> products;
+    // 카테고리만 가지고 있기
+    List<Category> categories;
 
-    public CommerceSystem(List<Product> products) {
-        this.products = products;
+    public CommerceSystem(List<Category> categories) {
+        this.categories = categories;
     }
 
     //main 기능
@@ -18,26 +20,45 @@ public class CommerceSystem {
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
-            System.out.println("\n[ 실시간 커머스 플랫폼 - 전자제품 ]");
-            for (int i = 0; i < products.size(); i++) {
-                Product product = products.get(i);
-                System.out.printf("%d. %-15s | %,7d원 | %s%n",
-                        i + 1,
-                        product.getName(),
-                        product.getPrice(),
-                        product.getDescription()
-                                 );
-            }
-            System.out.println("0. 종료           | 프로그램 종료");
-            System.out.print("\n번호를 입력하세요: ");
-
+            printMainMenu();
             int input = scanner.nextInt();
 
             if (input == 0) {
-                System.out.println("커머스 플랫폼을 종료합니다.");
-                scanner.close();
+                printExitMessage(scanner);
                 break;
             }
+
+            if (input < 1 || input > categories.size()) {
+                printInvalidInputMessage(categories.size());
+                continue;
+            }
+
+            Category selectedCategory = categories.get(input - 1);
+            showCategoryMenu(scanner, selectedCategory);
+        }
+    }
+
+    // extract 메서드
+
+    private void printMainMenu() {
+        System.out.println("\n[ 실시간 커머스 플랫폼 메인 ]");
+        for (int i = 0; i < categories.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, categories.get(i).getName());
+        }
+        System.out.println("0. 종료      | 프로그램 종료");
+        System.out.print("\n번호를 입력하세요: ");
+    }
+
+    private void showCategoryMenu(Scanner scanner, Category category) {
+        while (true) {
+            printCategoryMenu(category);
+            int input = scanner.nextInt();
+
+            if (input == 0) {
+                break; // 메인 메뉴로 복귀
+            }
+
+            List<Product> products = category.getProducts();
 
             if (input < 1 || input > products.size()) {
                 System.out.println("올바른 번호를 입력해주세요. (0 ~ " + products.size() + ")");
@@ -52,5 +73,35 @@ public class CommerceSystem {
                     selected.getStock()
                              );
         }
+    }
+
+    private void printCategoryMenu(Category category) {
+        System.out.println("\n[ " + category.getName() + " 카테고리 ]");
+        List<Product> products = category.getProducts();
+
+        if (products.isEmpty()) {
+            System.out.println("등록된 상품이 없습니다.");
+        } else {
+            for (int i = 0; i < products.size(); i++) {
+                Product product = products.get(i);
+                System.out.printf("%d. %-15s | %,7d원 | %s%n",
+                        i + 1,
+                        product.getName(),
+                        product.getPrice(),
+                        product.getDescription()
+                                 );
+            }
+        }
+        System.out.println("0. 뒤로가기");
+        System.out.print("\n번호를 입력하세요: ");
+    }
+
+    private void printExitMessage(Scanner scanner) {
+        System.out.println("커머스 플랫폼을 종료합니다.");
+        scanner.close();
+    }
+
+    private void printInvalidInputMessage(int size) {
+        System.out.println("올바른 번호를 입력해주세요. (0 ~ " + size + ")");
     }
 }

@@ -1,4 +1,6 @@
-package src.Product.domain;
+package src.Category.domain;
+
+import src.Product.domain.Product;
 
 import java.util.List;
 
