@@ -9,17 +9,20 @@ import java.util.Scanner;
 
 public class CommerceSystem {
 
-    // 카테고리만 가지고 있기
-    List<Category> categories;
-    List<Customer> customers;
+    private List<Category> categories;
+    private List<Customer> customers;
 
     public CommerceSystem(List<Category> categories, List<Customer> customers) {
         this.categories = categories;
         this.customers = customers;
     }
 
+    public List<Category> getCategories() { return categories; }
+    public List<Customer> getCustomers() { return customers; }
 
-    //main 기능
+    public void setCategories(List<Category> categories) { this.categories = categories; }
+    public void setCustomers(List<Customer> customers) { this.customers = customers; }
+
     public void start() {
         Scanner scanner = new Scanner(System.in);
 
@@ -42,8 +45,6 @@ public class CommerceSystem {
         }
     }
 
-    // extract 메서드
-
     private void printMainMenu() {
         System.out.println("\n[ 실시간 커머스 플랫폼 메인 ]");
         for (int i = 0; i < categories.size(); i++) {
@@ -58,14 +59,14 @@ public class CommerceSystem {
             printCategoryMenu(category);
             int input = scanner.nextInt();
 
-            if (input == 0) {
-                break; // 메인 메뉴로 복귀
+            if (isExit(input)) {
+                break;
             }
 
             List<Product> products = category.getProducts();
 
-            if (input < 1 || input > products.size()) {
-                System.out.println("올바른 번호를 입력해주세요. (0 ~ " + products.size() + ")");
+            if (isInvalidInput(input, products.size())) {
+                printInvalidInputMessage(products.size());
                 continue;
             }
 

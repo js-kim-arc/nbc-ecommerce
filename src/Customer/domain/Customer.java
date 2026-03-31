@@ -3,9 +3,9 @@ package src.Customer.domain;
 
 //아직 별다른 기능 없음
 public class Customer {
-    String name;
-    String email;
-    String grade;
+    private String name;
+    private String email;
+    private String grade;
 
     public Customer(String name, String email, String grade) {
         this.name = name;
