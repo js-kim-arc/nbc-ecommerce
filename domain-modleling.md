@@ -96,6 +96,59 @@ Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현�
 - `email`이 `null` 또는 blank이면 생성할 수 없다.
 - `grade`는 `null`이면 안 되지만 빈 문자열은 허용한다.
 
+## Cart
+사용자가 선택한 상품을 주문 전까지 임시로 보관하는 장바구니 단위를 모델링한다.
+
+### 설명
+Cart는 단순 상품 목록이 아니다.
+구매 의사가 있는 상품을 `CartItem` 단위로 담아두고,
+주문 확정 전까지 항목을 동적으로 추가·조회할 수 있도록 관리하는 책임을 가진다.
+
+Cart는 담긴 항목의 재고 검증을 선행하며,
+재고가 없는 상품은 담지 않는다.
+
+### 속성
+- `items` : 장바구니에 담긴 항목 목록 (`List<CartItem>`)
+
+### 행위
+- `Cart()` : 빈 장바구니 생성
+- `addItem(Product product)` : 상품을 장바구니에 추가 (재고 검증 선행)
+- `getItems()` : 장바구니 항목 목록 반환
+- `isEmpty()` : 장바구니가 비어 있는지 여부 반환
+- `clear()` : 장바구니 전체 초기화
+
+### 규칙
+- 재고가 0인 상품은 장바구니에 추가할 수 없다.
+- Cart는 CommerceSystem이 소유하고 관리한다.
+- Cart는 Product·Category를 알지 못한다. (CartItem을 통해 간접 접근)
+
+---
+
+## CartItem
+장바구니에 담긴 개별 항목을 표현하는 도메인 단위를 모델링한다.
+
+### 설명
+CartItem은 어떤 상품을 몇 개 담았는지를 하나의 단위로 응집시켜,
+장바구니 출력·금액 계산·재고 차감의 기반 데이터를 제공한다.
+
+### 속성
+- `product`  : 담긴 상품 (`Product`)
+- `quantity` : 수량
+
+### 행위
+- `CartItem(Product product, int quantity)` : 장바구니 항목 생성
+- `getProduct()`  : 상품 반환
+- `getQuantity()` : 수량 반환
+- `getTotalPrice()` : 항목 총 금액 반환 (`price × quantity`)
+
+### 규칙
+- `quantity`는 1 이상이어야 한다.
+- CartItem은 담긴 Product를 알지만, Product는 CartItem을 알지 못한다. (단방향 참조: CartItem → Product)
+
+### 검증
+- `product`가 `null`이면 생성할 수 없다.
+- `quantity`가 1 미만이면 생성할 수 없다.
+
 ---
 
 ## CommerceSystem
