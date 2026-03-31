@@ -2,6 +2,7 @@ package src;
 
 import src.Category.domain.Category;
 import src.CommerceSystem.domain.CommerceSystem;
+import src.Customer.domain.Customer;
 import src.Product.domain.Product;
 
 import java.util.ArrayList;
@@ -12,6 +13,12 @@ import java.util.List;
 public class Main {
 
     public static void main(String[] args) {
+
+        // 고객
+        List<Customer> customers = new ArrayList<>();
+        customers.add(new Customer("김철수", "kim@example.com", "GOLD"));
+        customers.add(new Customer("이영희", "lee@example.com", "SILVER"));
+        customers.add(new Customer("박민준", "park@example.com", ""));  // 등급 미지정
 
         // 전자제품
         List<Product> electronics = new ArrayList<>();
@@ -37,7 +44,7 @@ public class Main {
         categories.add(new Category("의류", clothing));
         categories.add(new Category("식품", food));
 
-        CommerceSystem system = new CommerceSystem(categories);
+        CommerceSystem system = new CommerceSystem(categories, customers);
         system.start();
     }
 }

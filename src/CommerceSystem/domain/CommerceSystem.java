@@ -1,6 +1,7 @@
 package src.CommerceSystem.domain;
 
 import src.Category.domain.Category;
+import src.Customer.domain.Customer;
 import src.Product.domain.Product;
 
 import java.util.List;
@@ -10,10 +11,13 @@ public class CommerceSystem {
 
     // 카테고리만 가지고 있기
     List<Category> categories;
+    List<Customer> customers;
 
-    public CommerceSystem(List<Category> categories) {
+    public CommerceSystem(List<Category> categories, List<Customer> customers) {
         this.categories = categories;
+        this.customers = customers;
     }
+
 
     //main 기능
     public void start() {
