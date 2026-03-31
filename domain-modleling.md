@@ -39,6 +39,32 @@ Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
 
 ---
 
+## Category
+여러 Product를 하나의 주제로 묶어 관리하는 상품 분류 단위를 모델링한다.
+
+### 설명(도메인 역할- srp)
+Category는 전자제품·식품처럼 의미 있는 기준으로 상품을 분류하고(카테고링),
+CommerceSystem이 상품을 카테고리 단위로 탐색할 수 있도록 돕는 관리 역할.
+
+기존에 CommerceSystem이 직접 보유하던 `List<Product>` 책임을 Category가 위임받는다.
+CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한다.
+
+### 속성
+- `name`     : 카테고리 이름
+- `products` : 카테고리에 속한 상품 목록 (`List<Product>`, 회사가 가진 상품)
+
+### 행위
+- `Category(String name, List<Product> products)` : 카테고리 생성
+- `getName()`     : 카테고리 이름 반환
+- `getProducts()` : 상품 목록 반환
+
+### 규칙
+- 카테고리 이름은 비어 있으면 안 된다.
+- 상품이 없는 카테고리도 생성 가능하다. (빈 리스트 허용)
+- Category는 자신이 속한 CommerceSystem을 알지 못한다. (단방향 참조: CommerceSystem → Category)
+
+---
+
 ## CommerceSystem
 커머스 플랫폼의 비즈니스 흐름 전체를 관리하는 클래스
 
@@ -103,6 +129,13 @@ Step 1·2에서 임시로 담당하던 입력·출력·흐름 제어 책임을 C
 - 상품 목록을 콘솔에 출력한다.
 - 사용자 입력을 받아 흐름을 분기한다.
 - 프로그램 종료를 제어한다.
+
+## Category 클래스
+### 책임
+- 연관된 상품들을 하나의 분류 단위로 묶어 소유한다.
+- 카테고리 이름과 상품 목록을 외부에 제공한다.
+- CommerceSystem이 직접 Product 리스트를 보유하지 않도록 책임을 분리한다.
+
 
 ## Main 클래스
 ### 책임

@@ -13,6 +13,7 @@ public class CommerceSystem {
         this.products = products;
     }
 
+    //main 기능
     public void start() {
         Scanner scanner = new Scanner(System.in);
 
