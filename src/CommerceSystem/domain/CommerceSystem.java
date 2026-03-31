@@ -23,12 +23,12 @@ public class CommerceSystem {
             printMainMenu();
             int input = scanner.nextInt();
 
-            if (input == 0) {
+            if (isExit(input)) {
                 printExitMessage(scanner);
                 break;
             }
 
-            if (input < 1 || input > categories.size()) {
+            if (isInvalidInput(input, categories.size())) {
                 printInvalidInputMessage(categories.size());
                 continue;
             }
@@ -103,5 +103,13 @@ public class CommerceSystem {
 
     private void printInvalidInputMessage(int size) {
         System.out.println("올바른 번호를 입력해주세요. (0 ~ " + size + ")");
+    }
+
+    private boolean isExit(int input) {
+        return input == 0;
+    }
+
+    private boolean isInvalidInput(int input, int size) {
+        return input < 1 || input > size;
     }
 }
