@@ -19,9 +19,7 @@ public class Product {
     public String getDescription() { return description; }
     public int getStock() { return stock; }
 
-    public void setName(String name) { this.name = name; }
-    public void setPrice(int price) { this.price = price; }
-    public void setDescription(String description) { this.description = description; }
+    //stock validation 주의
     public void setStock(int stock) {
         if (stock < 0) {
             System.out.println("재고는 0 이상이어야 합니다. 현재 재고를 유지합니다.");

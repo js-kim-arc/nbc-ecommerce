@@ -189,7 +189,10 @@ public class CommerceSystem {
         System.out.printf("%,d원%n", cart.getTotalPrice());
     }
 
+    //stock 부족 제외
     private void confirmOrder() {
+        int confirmedTotal = 0;
+
         for (CartItem item : cart.getItems()) {
             Product product = item.getProduct();
             int currentStock = product.getStock();
@@ -204,10 +207,12 @@ public class CommerceSystem {
             product.setStock(currentStock - orderQty);
             System.out.printf("%s 재고가 %d개 → %d개로 업데이트되었습니다.%n",
                     product.getName(), currentStock, product.getStock());
+
+            confirmedTotal += item.getTotalPrice();
         }
 
-        System.out.printf("%n주문이 완료되었습니다! 총 금액: %,d원%n", cart.getTotalPrice());
         cart.clear();
+        System.out.printf("%n주문이 완료되었습니다! 총 금액: %,d원%n", confirmedTotal);
     }
 
     private void printExitMessage(Scanner scanner) {
