@@ -54,8 +54,7 @@ public class CommerceSystem {
                     System.out.println("장바구니가 비어 있습니다.");
                     continue;
                 }
-                cart.clear();
-                System.out.println("주문이 취소되었습니다.");
+                cancelOrder();
                 continue;
             }
 
@@ -230,5 +229,10 @@ public class CommerceSystem {
 
     private boolean isInvalidInput(int input, int size) {
         return input < 1 || input > size;
+    }
+
+    private void cancelOrder() {
+        cart.clear();
+        System.out.println("주문이 취소되었습니다.");
     }
 }
