@@ -2,16 +2,17 @@
 
 ---
 
-## Product
+<details>
+<summary>Product</summary>
+
 개별 상품 정보를 표현하고 관리하는 가장 기본적인 도메인 단위를 모델링한다.
 
 ### 설명
-Product는 단순 데이터 묶음이 아니다.
-커머스 플랫폼에서 판매 가능한 하나의 상품을 표현하며,
+Product는 커머스 플랫폼에서 판매 가능한 하나의 상품을 표현하며,
 상품명·가격·설명·재고수량이라는 속성을 하나의 객체로 응집시켜 일관성 있게 관리하는 책임을 가진다.
 
 Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
-출력 형식 결정이나 입력 흐름 제어는 담당하지 않는다.(출력은 우선 main이 관리)
+출력 형식 결정이나 입력 흐름 제어는 담당하지 않는다.
 
 ### 속성
 - `name`        : 상품명
@@ -21,28 +22,35 @@ Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
 
 ### 행위
 - `Product(String name, int price, String description, int stock)` : 상품 생성
-- `getName()`        : 상품명 반환 (getter)
+- `getName()`        : 상품명 반환
 - `getPrice()`       : 가격 반환
 - `getDescription()` : 설명 반환
 - `getStock()`       : 재고 수량 반환
+- `setStock(int stock)` : 재고 수량 변경 (주문 확정 시 재고 차감에 사용)
 
 ### 규칙
 - 상품명은 비어 있으면 안 된다.
 - 가격은 0 이상의 정수여야 한다.
 - 재고 수량은 0 이상의 정수여야 한다.
+- `setStock()`에 음수가 전달되면 변경을 무시하고 현재 재고를 유지한다.
 - Product는 자신이 속한 Category를 알지 못한다. (단방향 참조: Category → Product)
 
 ### 검증
 - `name`이 `null` 또는 blank이면 생성할 수 없다.
 - `price`가 음수이면 생성할 수 없다.
 - `stock`이 음수이면 생성할 수 없다.
+- `setStock()` 호출 시 전달값이 음수이면 재고를 변경하지 않는다.
+
+</details>
 
 ---
 
-## Category
-여러 Product를 하나의 주제로 묶어 관리하는 상품 분류 단위를 모델링한다.
+<details>
+<summary>Category</summary>
 
-### 설명(도메인 역할- srp)
+여러 Product를 하나의 주제로 묶어 관리하는 상품 분류 단위를 모델링한다.
+ 
+### 설명
 Category는 전자제품·식품처럼 의미 있는 기준으로 상품을 분류하고(카테고링),
 CommerceSystem이 상품을 카테고리 단위로 탐색할 수 있도록 돕는 관리 역할.
 
@@ -51,7 +59,7 @@ CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한�
 
 ### 속성
 - `name`     : 카테고리 이름
-- `products` : 카테고리에 속한 상품 목록 (`List<Product>`, 회사가 가진 상품)
+- `products` : 카테고리에 속한 상품 목록 (`List<Product>`)
 
 ### 행위
 - `Category(String name, List<Product> products)` : 카테고리 생성
@@ -63,13 +71,17 @@ CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한�
 - 상품이 없는 카테고리도 생성 가능하다. (빈 리스트 허용)
 - Category는 자신이 속한 CommerceSystem을 알지 못한다. (단방향 참조: CommerceSystem → Category)
 
+</details>
+
 ---
 
-## Customer
+<details>
+<summary>Customer</summary>
+
 고객 정보를 표현하고 관리하는 도메인 단위를 모델링한다.
 
 ### 설명
-Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현하며(고객 데이터),
+Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현하며,
 고객명·이메일·등급을 관리하는 책임을 가진다.
 
 현 단계에서는 필드 정의 및 객체 생성까지만 구현하며,
@@ -96,89 +108,191 @@ Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현�
 - `email`이 `null` 또는 blank이면 생성할 수 없다.
 - `grade`는 `null`이면 안 되지만 빈 문자열은 허용한다.
 
+</details>
+
 ---
 
-## CommerceSystem
-커머스 플랫폼의 비즈니스 흐름 전체를 관리하는 클래스
+<details>
+<summary>Cart</summary>
+
+사용자가 선택한 상품을 주문 전까지 임시로 보관하는 장바구니 단위를 모델링한다.
 
 ### 설명
-CommerceSystem 상품 목록을 소유하고, 사용자 입력을 처리하며, 출력과 분기 흐름을 책임지는
-**비즈니스 로직의 중심 클래스**다.
+Cart는  구매 의사가 있는 상품을 `CartItem` 단위로 담아두고,
+주문 확정 전까지 항목을 동적으로 추가·조회할 수 있도록 관리하는 책임을 가진다.
 
-기존에 Main이 임시로 담당하던 입력·반복·출력 로직이 이 클래스로 이전된다. 
-Main은 이제 CommerceSystem 객체를 생성하고 `start()`를 호출하는 역할만 수행한다.
+Cart는 담긴 항목의 재고 검증을 선행하며,
+재고가 없는 상품은 담지 않는다.
+동일 상품이 중복 추가될 경우 새 항목을 만들지 않고 기존 항목의 수량을 합산한다.
 
 ### 속성
-- `products` : 관리 대상 상품 목록 (`List<Product>`)
+- `items` : 장바구니에 담긴 항목 목록 (`List<CartItem>`)
 
 ### 행위
-- `CommerceSystem(List<Product> products)` : 외부에서 상품 목록을 주입받아 초기화
-- `start()` : 상품 출력 → 사용자 입력 → 분기 흐름 전체를 실행
+- `Cart()` : 빈 장바구니 생성
+- `addItem(Product product)` : 상품을 장바구니에 추가 (재고 검증 선행, 중복 시 수량 합산)
+- `getItems()` : 장바구니 항목 목록 반환
+- `getTotalPrice()` : 장바구니 전체 총 금액 반환
+- `isEmpty()` : 장바구니가 비어 있는지 여부 반환
+- `clear()` : 장바구니 전체 초기화
 
 ### 규칙
-- `List<Product>`는 생성자를 통해 외부에서 주입받는다. (내부에서 직접 생성하지 않는다)
-- `start()` 메서드가 입력·출력·분기의 모든 흐름을 담당한다.
-- 빈 리스트로 생성되어도 예외 없이 실행되어야 한다.
-- `Scanner`는 CommerceSystem이 소유하고 관리한다.(io 책임)
+- 재고가 0인 상품은 장바구니에 추가할 수 없다.
+- 동일 상품(`Product` 동일 참조)이 이미 담겨 있으면 수량을 1 증가시킨다.
+- Cart는 CommerceSystem이 소유하고 관리한다.
+- Cart는 Product·Category를 직접 알지 못한다. (CartItem을 통해 간접 접근)
+- 총 금액은 `각 CartItem의 getTotalPrice()` 합산으로 계산한다.
+
+</details>
 
 ---
-## Main
+
+<details>
+<summary>CartItem</summary>
+
+장바구니에 담긴 개별 항목을 표현하는 도메인 단위를 모델링
+
+### 설명
+CartItem은 어떤 상품을 몇 개 담았는지를 하나의 단위로 응집시켜,
+장바구니 출력·금액 계산·재고 차감의 기반 데이터를 제공한다.
+
+### 속성
+- `product`  : 담긴 상품 (`Product`)
+- `quantity` : 수량
+
+### 행위
+- `CartItem(Product product, int quantity)` : 장바구니 항목 생성
+- `getProduct()`      : 상품 반환
+- `getQuantity()`     : 수량 반환
+- `addQuantity(int amount)` : 수량 증가 (중복 추가 시 호출)
+- `getTotalPrice()`   : 항목 총 금액 반환 (`price × quantity`)
+
+### 규칙
+- `quantity`는 1 이상이어야 한다.
+- 수량 증가 시 결과값이 0 이하가 되면 안 된다.
+- CartItem은 담긴 Product를 알지만, Product는 CartItem을 알지 못한다. (단방향 참조: CartItem → Product)
+
+### 검증
+- `product`가 `null`이면 생성할 수 없다.
+- `quantity`가 1 미만이면 생성할 수 없다.
+
+</details>
+
+---
+
+<details>
+<summary>CommerceSystem</summary>
+
+커머스 플랫폼의 비즈니스 흐름 전체를 관리하는 클래스.
+
+### 설명
+CommerceSystem은 카테고리 목록을 소유하고, 사용자 입력을 처리하며,
+출력과 분기 흐름을 책임지는 **비즈니스 로직의 중심 클래스**다.
+
+### 속성
+- `categories` : 관리 대상 카테고리 목록 (`List<Category>`)
+- `customers`  : 관리 대상 고객 목록 (`List<Customer>`)
+- `cart`       : 장바구니 (`Cart`)
+
+### 행위
+- `CommerceSystem(List<Category> categories, List<Customer> customers)` : 초기화
+- `start()` : 메인 메뉴 출력 → 사용자 입력 → 분기 흐름 전체를 실행
+- `confirmOrder()` : 장바구니 항목별 재고 검증 → 차감 → 장바구니 초기화
+- `cancelOrder()` : 장바구니 전체 초기화 → 주문 취소 메시지 출력
+
+### 규칙
+- `List<Category>`는 생성자를 통해 외부에서 주입받는다.
+- `start()` 메서드가 입력·출력·분기의 모든 흐름을 담당한다.
+- 빈 리스트로 생성되어도 예외 없이 실행되어야 한다.
+- `Scanner`와 `Cart`는 CommerceSystem이 소유하고 관리한다.
+- `confirmOrder()` 내부에서 각 CartItem의 재고를 재검증한다.
+- 주문 시점에 재고가 부족한 상품은 주문에서 제외하고 경고 메시지를 출력한다.
+- 주문 확정 후 `cart.clear()`를 호출해 장바구니를 초기화한다.
+- `2. 메인으로 돌아가기` 선택 시 장바구니를 초기화하지 않고 메인 메뉴로 복귀한다.
+- `5. 주문 취소` 선택 시 `cart.clear()`를 호출하고 취소 메시지를 출력한다.
+- 장바구니가 비어 있는 상태에서 `5` 입력 시 경고 메시지를 출력하고 프로그램을 종료하지 않는다.
+- 주문 취소 후 메인 메뉴에서 `[ 주문 관리 ]` 섹션이 출력되지 않는다. (`cart.isEmpty() = true`)
+
+</details>
+
+---
+
+<details>
+<summary>Main</summary>
+
 프로그램의 시작 지점으로, CommerceSystem에 초기 데이터를 주입하고 실행을 위임한다.
 
 ### 설명
-Main은 도메인 객체는 아닙니다.
-Step 1·2에서 임시로 담당하던 입력·출력·흐름 제어 책임을 CommerceSystem으로 이전하고,
+Main은 도메인 객체가 아니다.
 이제는 순수한 **진입점** 역할만 수행한다.
 
 ### 행위
 - `main(String[] args)` : 프로그램 진입점
-  - `List<Product>` 초기화 및 상품 객체 추가
-  - `CommerceSystem` 객체 생성 (상품 목록 주입)
+  - `List<Category>` 초기화 및 상품 객체 추가
+  - `CommerceSystem` 객체 생성 (카테고리·고객 목록 주입)
   - `system.start()` 호출
 
 ### 규칙
-- Main은 비즈니스 로직을 갖지 않는다. (oop)
-- 상품 데이터 초기화와 `start()` 호출만 포함한다.
+- Main은 비즈니스 로직을 갖지 않는다.
+- 데이터 초기화와 `start()` 호출만 포함한다.
 
-
-
----
-
-# 책임 분리 (애그리거트,bc 관리)
+</details>
 
 ---
 
-## Product 객체
-### 책임
+<details>
+<summary>책임 분리 (애그리거트, BC 관리)</summary>
+
+## Product
 - 상품 하나를 표현하는 데이터를 하나의 단위로 응집시킨다.
 - 자신의 속성 값을 외부에 제공한다.
 - 출력 형식 결정, 사용자 입력 처리, 재고 차감 등의 로직은 담당하지 않는다.
 
-결론: **값 객체(Value Holder) 수준의 도메인 단위** (이후 Step에서 행위 추가 예정)
+---
 
-## Category 클래스
-### 책임
+## Category
 - 연관된 상품들을 하나의 분류 단위로 묶어 소유한다.
 - 카테고리 이름과 상품 목록을 외부에 제공한다.
 - CommerceSystem이 직접 Product 리스트를 보유하지 않도록 책임을 분리한다.
+---
 
-## CommerceSystem 클래스
-### 책임
-- 상품 목록을 필드로 소유하고 관리한다.
-- 상품 목록을 콘솔에 출력한다.
-- 사용자 입력을 받아 흐름을 분기한다.
-- 프로그램 종료를 제어한다.
-
-## Customer 클래스
-### 책임
+## Customer
 - 고객 한 명을 표현하는 데이터를 하나의 단위로 응집시킨다.
 - 자신의 속성 값을 외부에 제공한다.
 
-
-
-
-## Main 클래스
-### 책임
-- 초기 상품 데이터를 구성한다.
-- CommerceSystem을 생성하고 실행을 위임한다.
 ---
+
+## Cart
+- 장바구니 항목(`CartItem`)을 리스트로 소유하고 관리한다.
+- 상품 추가 시 재고 검증을 선행한다.
+- 동일 상품 중복 추가 시 수량을 합산하여 단일 항목으로 관리한다.
+- 전체 총 금액 계산을 직접 책임진다.
+- 항목 목록과 비어 있음 여부를 외부에 제공한다.
+- 주문 완료·취소 시 전체 초기화 책임을 가진다.
+
+---
+
+## CartItem
+- 담긴 상품과 수량을 하나의 단위로 응집시킨다.
+- 항목 총 금액 계산을 자신이 직접 책임진다.
+- 출력·주문·재고 차감에 필요한 데이터를 외부에 제공한다.
+
+---
+
+## CommerceSystem
+- 카테고리 목록을 필드로 소유하고 관리한다.
+- 다단계 메뉴 흐름을 제어한다.
+- 사용자 입력을 받아 흐름을 분기한다.
+- 주문 확정 시 재고 검증·차감·장바구니 초기화를 순서대로 처리한다.
+- 재고 부족 상품은 주문에서 제외하고 정상 상품만 처리한다.
+- 주문 취소 시 장바구니를 초기화하고 취소 메시지를 출력한다.
+- 장바구니 상태(`isEmpty()`)에 따라 주문 관리 메뉴 노출 여부를 제어한다.
+- 프로그램 종료를 제어한다.
+
+---
+
+## Main
+- 초기 카테고리·상품·고객 데이터를 구성한다.
+- CommerceSystem을 생성하고 실행을 위임한다.
+
+</details>
