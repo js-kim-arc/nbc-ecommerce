@@ -1,5 +1,6 @@
 package src.CommerceSystem.domain;
 
+import src.Admin.domain.Admin;
 import src.Cart.domain.Cart;
 import src.Cart.domain.CartItem;
 import src.Category.domain.Category;
@@ -14,18 +15,20 @@ public class CommerceSystem {
     private List<Category> categories;
     private List<Customer> customers;
     private Cart cart;
+    private Admin admin;
 
     public CommerceSystem(List<Category> categories, List<Customer> customers) {
         this.categories = categories;
         this.customers = customers;
         this.cart = new Cart();
+        this.admin = new Admin("admin123");
     }
 
     public List<Category> getCategories() { return categories; }
     public List<Customer> getCustomers() { return customers; }
 
     public void setCategories(List<Category> categories) { this.categories = categories; }
-    public void setCustomers(List<Customer>  customers) { this.customers = customers; }
+    public void setCustomers(List<Customer> customers) { this.customers = customers; }
 
     public void start() {
         Scanner scanner = new Scanner(System.in);
@@ -39,7 +42,6 @@ public class CommerceSystem {
                 break;
             }
 
-            // 장바구니가 있을 때만 4, 5번 유효 - 없을 때는
             if (input == 4) {
                 if (cart.isEmpty()) {
                     System.out.println("장바구니가 비어 있습니다.");
@@ -58,6 +60,11 @@ public class CommerceSystem {
                 continue;
             }
 
+            if (input == 6) {
+                showAdminLogin(scanner);
+                continue;
+            }
+
             if (isInvalidInput(input, categories.size())) {
                 printInvalidInputMessage(categories.size());
                 continue;
@@ -68,12 +75,15 @@ public class CommerceSystem {
         }
     }
 
+    // ── 메인 메뉴 ───────────────────────────────────────
+
     private void printMainMenu() {
         System.out.println("\n[ 실시간 커머스 플랫폼 메인 ]");
         for (int i = 0; i < categories.size(); i++) {
             System.out.printf("%d. %s%n", i + 1, categories.get(i).getName());
         }
         System.out.println("0. 종료      | 프로그램 종료");
+        System.out.println("6. 관리자 모드");
 
         if (!cart.isEmpty()) {
             System.out.println("\n[ 주문 관리 ]");
@@ -83,6 +93,65 @@ public class CommerceSystem {
 
         System.out.print("\n번호를 입력하세요: ");
     }
+
+    // ── 관리자 인증 ─────────────────────────────────────
+    // 우선 비밀번호까지만
+    private void showAdminLogin(Scanner scanner) {
+        admin.resetFailCount();
+
+        while (!admin.isLocked()) {
+            System.out.print("\n관리자 비밀번호를 입력해주세요: ");
+            String input = scanner.next();
+
+            if (admin.authenticate(input)) {
+                System.out.println("관리자 인증 성공!");
+                showAdminMenu(scanner);
+                return;
+            }
+
+            if (admin.isLocked()) {
+                System.out.println("비밀번호 입력 횟수를 초과했습니다. 메인 메뉴로 돌아갑니다.");
+            } else {
+                System.out.printf("비밀번호가 틀렸습니다. (%d회 실패)%n", admin.getFailCount());
+            }
+        }
+    }
+
+    private void showAdminMenu(Scanner scanner) {
+        while (true) {
+            printAdminMenu();
+            int input = scanner.nextInt();
+
+            if (isExit(input)) {
+                System.out.println("메인 메뉴로 돌아갑니다.");
+                break;
+            }
+
+            if (isInvalidInput(input, 4)) {
+                System.out.println("올바른 번호를 입력해주세요. (0 ~ 4)");
+                continue;
+            }
+
+            switch (input) {
+                case 1 -> System.out.println("");
+                case 2 -> System.out.println("");
+                case 3 -> System.out.println("");
+                case 4 -> System.out.println("");
+            }
+        }
+    }
+
+    private void printAdminMenu() {
+        System.out.println("\n[ 관리자 모드 ]");
+        System.out.println("1. 상품 추가");
+        System.out.println("2. 상품 수정");
+        System.out.println("3. 상품 삭제");
+        System.out.println("4. 전체 상품 현황");
+        System.out.println("0. 메인으로 돌아가기");
+        System.out.print("\n번호를 입력하세요: ");
+    }
+
+    // ── 카테고리 메뉴 ────────────────────────────────────
 
     private void showCategoryMenu(Scanner scanner, Category category) {
         while (true) {
@@ -137,6 +206,8 @@ public class CommerceSystem {
                          );
     }
 
+    // ── 장바구니 ─────────────────────────────────────────
+
     private void showAddToCartMenu(Scanner scanner, Product product) {
         System.out.printf("\n\"%s | %,d원 | %s\"%n",
                 product.getName(),
@@ -188,7 +259,8 @@ public class CommerceSystem {
         System.out.printf("%,d원%n", cart.getTotalPrice());
     }
 
-    //stock 부족 제외
+    // ── 주문 ─────────────────────────────────────────────
+
     private void confirmOrder() {
         int confirmedTotal = 0;
 
@@ -214,6 +286,13 @@ public class CommerceSystem {
         System.out.printf("%n주문이 완료되었습니다! 총 금액: %,d원%n", confirmedTotal);
     }
 
+    private void cancelOrder() {
+        cart.clear();
+        System.out.println("주문이 취소되었습니다.");
+    }
+
+    // ── 공통 유틸 ────────────────────────────────────────
+
     private void printExitMessage(Scanner scanner) {
         System.out.println("커머스 플랫폼을 종료합니다.");
         scanner.close();
@@ -229,10 +308,5 @@ public class CommerceSystem {
 
     private boolean isInvalidInput(int input, int size) {
         return input < 1 || input > size;
-    }
-
-    private void cancelOrder() {
-        cart.clear();
-        System.out.println("주문이 취소되었습니다.");
     }
 }
