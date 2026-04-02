@@ -95,7 +95,7 @@ public class CommerceSystem {
     }
 
     // ── 관리자 인증 ─────────────────────────────────────
-    // 우선 비밀번호까지만
+
     private void showAdminLogin(Scanner scanner) {
         admin.resetFailCount();
 
@@ -117,6 +117,8 @@ public class CommerceSystem {
         }
     }
 
+    // ── 관리자 메뉴 ─────────────────────────────────────
+
     private void showAdminMenu(Scanner scanner) {
         while (true) {
             printAdminMenu();
@@ -133,7 +135,7 @@ public class CommerceSystem {
             }
 
             switch (input) {
-                case 1 -> System.out.println("");
+                case 1 -> showAddProductMenu(scanner);
                 case 2 -> System.out.println("");
                 case 3 -> System.out.println("");
                 case 4 -> System.out.println("");
@@ -149,6 +151,83 @@ public class CommerceSystem {
         System.out.println("4. 전체 상품 현황");
         System.out.println("0. 메인으로 돌아가기");
         System.out.print("\n번호를 입력하세요: ");
+    }
+
+    // ── 상품 추가 ────────────────────────────────────────
+
+    private void showAddProductMenu(Scanner scanner) {
+        System.out.println("\n어느 카테고리에 상품을 추가하시겠습니까?");
+        for (int i = 0; i < categories.size(); i++) {
+            System.out.printf("%d. %s%n", i + 1, categories.get(i).getName());
+        }
+        System.out.print("\n번호를 입력하세요: ");
+
+        int input = scanner.nextInt();
+        if (isInvalidInput(input, categories.size())) {
+            printInvalidInputMessage(categories.size());
+            return;
+        }
+
+        Category selectedCategory = categories.get(input - 1);
+        addProductToCategory(scanner, selectedCategory);
+    }
+
+    private void addProductToCategory(Scanner scanner, Category category) {
+        System.out.println("\n[ " + category.getName() + " 카테고리에 상품 추가 ]");
+
+        // 상품명 입력 (중복 검증)
+        String name;
+        while (true) {
+            System.out.print("상품명을 입력해주세요: ");
+            name = scanner.next();
+            if (category.hasDuplicateName(name)) {
+                System.out.println("이미 존재하는 상품명입니다. 다시 입력해주세요.");
+            } else {
+                break;
+            }
+        }
+
+        // 가격 입력 (음수 검증)
+        int price;
+        while (true) {
+            System.out.print("가격을 입력해주세요: ");
+            price = scanner.nextInt();
+            if (price < 0) {
+                System.out.println("가격은 0 이상이어야 합니다. 다시 입력해주세요.");
+            } else {
+                break;
+            }
+        }
+
+        // 설명 입력
+        System.out.print("상품 설명을 입력해주세요: ");
+        String description = scanner.next();
+
+        // 재고수량 입력 (음수 검증)
+        int stock;
+        while (true) {
+            System.out.print("재고수량을 입력해주세요: ");
+            stock = scanner.nextInt();
+            if (stock < 0) {
+                System.out.println("재고수량은 0 이상이어야 합니다. 다시 입력해주세요.");
+            } else {
+                break;
+            }
+        }
+
+        // 확인 메뉴
+        System.out.printf("%n%s | %,d원 | %s | 재고: %d개%n", name, price, description, stock);
+        System.out.println("위 정보로 상품을 추가하시겠습니까?");
+        System.out.println("1. 확인    2. 취소");
+        System.out.print("\n번호를 입력하세요: ");
+
+        int confirm = scanner.nextInt();
+        if (confirm == 1) {
+            category.addProduct(new Product(name, price, description, stock));
+            System.out.println("상품이 성공적으로 추가되었습니다!");
+        } else {
+            System.out.println("상품 추가가 취소되었습니다.");
+        }
     }
 
     // ── 카테고리 메뉴 ────────────────────────────────────

@@ -21,4 +21,17 @@ public class Category {
     public List<Product> getProducts() {
         return products;
     }
+
+    public void addProduct(Product product) {
+        products.add(product);
+    }
+
+    public boolean hasDuplicateName(String name) {
+        for (Product product : products) {
+            if (product.getName().equals(name)) {
+                return true;
+            }
+        }
+        return false;
+    }
 }
