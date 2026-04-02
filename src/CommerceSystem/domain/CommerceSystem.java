@@ -138,7 +138,7 @@ public class CommerceSystem {
                 case 1 -> showAddProductMenu(scanner);
                 case 2 -> showEditProductMenu(scanner);
                 case 3 -> showDeleteProductMenu(scanner);
-                case 4 -> System.out.println("");
+                case 4 -> printAllProducts();
             }
         }
     }
@@ -336,6 +336,32 @@ public class CommerceSystem {
         } else {
             System.out.println("삭제가 취소되었습니다.");
         }
+    }
+    // ── 전체 상품 현황 ───────────────────────────────────
+
+    private void printAllProducts() {
+        System.out.println("\n[ 전체 상품 현황 ]");
+
+        for (Category category : categories) {
+            System.out.println("\n▶ " + category.getName());
+
+            List<Product> products = category.getProducts();
+            if (products.isEmpty()) {
+                System.out.println("  등록된 상품이 없습니다.");
+            } else {
+                for (int i = 0; i < products.size(); i++) {
+                    Product product = products.get(i);
+                    System.out.printf("  %d. %-15s | %,7d원 | %s | 재고: %d개%n",
+                            i + 1,
+                            product.getName(),
+                            product.getPrice(),
+                            product.getDescription(),
+                            product.getStock()
+                                     );
+                }
+            }
+        }
+        System.out.println("\n관리자 메뉴로 돌아갑니다.");
     }
 
     // ── 공통 검색 유틸 ───────────────────────────────────

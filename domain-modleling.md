@@ -234,6 +234,7 @@ CommerceSystem은 카테고리 목록을 소유하고, 사용자 입력을 처�
 - `showAddProductMenu()` : 카테고리 선택 → 상품 정보 입력 → 카테고리에 추가
 - `showEditProductMenu()` : 상품명 검색 → 수정 항목 선택 → 값 변경
 - `showDeleteProductMenu()` : 상품명 검색 → 삭제 확인 → 카테고리·장바구니에서 제거
+- `printAllProducts()` : 전체 카테고리 순회 → 카테고리별 상품 목록 출력
 - `findProductByName(String name)` : 전체 카테고리를 순회하며 상품명으로 상품 검색
 - `findCategoryByProduct(Product product)` : 상품이 속한 카테고리 반환
 
