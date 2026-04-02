@@ -33,6 +33,10 @@ public class Cart {
         System.out.println(product.getName() + "이(가) 장바구니에 추가되었습니다.");
     }
 
+    public void removeItemByProduct(Product product) {
+        items.removeIf(item -> item.getProduct() == product);
+    }
+
     public List<CartItem> getItems() { return items; }
 
     public boolean isEmpty() { return items.isEmpty(); }

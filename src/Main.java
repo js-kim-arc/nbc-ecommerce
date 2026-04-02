@@ -1,5 +1,6 @@
 package src;
 
+import src.Admin.domain.Admin;
 import src.Category.domain.Category;
 import src.CommerceSystem.domain.CommerceSystem;
 import src.Customer.domain.Customer;
@@ -44,7 +45,10 @@ public class Main {
         categories.add(new Category("의류", clothing));
         categories.add(new Category("식품", food));
 
-        CommerceSystem system = new CommerceSystem(categories, customers);
+        //수동 테스트 결과 - 외부 주입 판단
+        Admin admin = new Admin("admin123");
+
+        CommerceSystem system = new CommerceSystem(categories, customers,admin);
         system.start();
     }
 }
