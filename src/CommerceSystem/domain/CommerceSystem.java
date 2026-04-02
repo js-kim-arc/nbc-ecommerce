@@ -136,8 +136,8 @@ public class CommerceSystem {
 
             switch (input) {
                 case 1 -> showAddProductMenu(scanner);
-                case 2 -> System.out.println("");
-                case 3 -> System.out.println("");
+                case 2 -> showEditProductMenu(scanner);
+                case 3 -> showDeleteProductMenu(scanner);
                 case 4 -> System.out.println("");
             }
         }
@@ -175,7 +175,6 @@ public class CommerceSystem {
     private void addProductToCategory(Scanner scanner, Category category) {
         System.out.println("\n[ " + category.getName() + " 카테고리에 상품 추가 ]");
 
-        // 상품명 입력 (중복 검증)
         String name;
         while (true) {
             System.out.print("상품명을 입력해주세요: ");
@@ -187,7 +186,6 @@ public class CommerceSystem {
             }
         }
 
-        // 가격 입력 (음수 검증)
         int price;
         while (true) {
             System.out.print("가격을 입력해주세요: ");
@@ -199,11 +197,9 @@ public class CommerceSystem {
             }
         }
 
-        // 설명 입력
         System.out.print("상품 설명을 입력해주세요: ");
         String description = scanner.next();
 
-        // 재고수량 입력 (음수 검증)
         int stock;
         while (true) {
             System.out.print("재고수량을 입력해주세요: ");
@@ -215,7 +211,6 @@ public class CommerceSystem {
             }
         }
 
-        // 확인 메뉴
         System.out.printf("%n%s | %,d원 | %s | 재고: %d개%n", name, price, description, stock);
         System.out.println("위 정보로 상품을 추가하시겠습니까?");
         System.out.println("1. 확인    2. 취소");
@@ -228,6 +223,140 @@ public class CommerceSystem {
         } else {
             System.out.println("상품 추가가 취소되었습니다.");
         }
+    }
+
+    // ── 상품 수정 ────────────────────────────────────────
+
+    private void showEditProductMenu(Scanner scanner) {
+        System.out.print("\n수정할 상품명을 입력해주세요: ");
+        String name = scanner.next();
+
+        Product target = findProductByName(name);
+        if (target == null) {
+            System.out.println("해당 상품을 찾을 수 없습니다.");
+            return;
+        }
+
+        System.out.printf("현재 상품 정보: %s | %,d원 | %s | 재고: %d개%n",
+                target.getName(),
+                target.getPrice(),
+                target.getDescription(),
+                target.getStock()
+                         );
+
+        System.out.println("\n수정할 항목을 선택해주세요:");
+        System.out.println("1. 가격");
+        System.out.println("2. 설명");
+        System.out.println("3. 재고수량");
+        System.out.print("\n번호를 입력하세요: ");
+
+        int input = scanner.nextInt();
+
+        switch (input) {
+            case 1 -> editPrice(scanner, target);
+            case 2 -> editDescription(scanner, target);
+            case 3 -> editStock(scanner, target);
+            default -> System.out.println("올바른 번호를 입력해주세요. (1 ~ 3)");
+        }
+    }
+
+    private void editPrice(Scanner scanner, Product product) {
+        int before = product.getPrice();
+        int newPrice;
+        while (true) {
+            System.out.printf("현재 가격: %,d원%n새로운 가격을 입력해주세요: ", before);
+            newPrice = scanner.nextInt();
+            if (newPrice < 0) {
+                System.out.println("가격은 0 이상이어야 합니다. 다시 입력해주세요.");
+            } else {
+                break;
+            }
+        }
+        product.setPrice(newPrice);
+        System.out.printf("%s의 가격이 %,d원 → %,d원으로 수정되었습니다.%n",
+                product.getName(), before, product.getPrice());
+    }
+
+    private void editDescription(Scanner scanner, Product product) {
+        String before = product.getDescription();
+        System.out.printf("현재 설명: %s%n새로운 설명을 입력해주세요: ", before);
+        String newDescription = scanner.next();
+        product.setDescription(newDescription);
+        System.out.printf("%s의 설명이 \"%s\" → \"%s\"으로 수정되었습니다.%n",
+                product.getName(), before, product.getDescription());
+    }
+
+    private void editStock(Scanner scanner, Product product) {
+        int before = product.getStock();
+        int newStock;
+        while (true) {
+            System.out.printf("현재 재고수량: %d개%n새로운 재고수량을 입력해주세요: ", before);
+            newStock = scanner.nextInt();
+            if (newStock < 0) {
+                System.out.println("재고수량은 0 이상이어야 합니다. 다시 입력해주세요.");
+            } else {
+                break;
+            }
+        }
+        product.setStock(newStock);
+        System.out.printf("%s의 재고수량이 %d개 → %d개로 수정되었습니다.%n",
+                product.getName(), before, product.getStock());
+    }
+
+    // ── 상품 삭제 ────────────────────────────────────────
+
+    private void showDeleteProductMenu(Scanner scanner) {
+        System.out.print("\n삭제할 상품명을 입력해주세요: ");
+        String name = scanner.next();
+
+        Product target = findProductByName(name);
+        if (target == null) {
+            System.out.println("해당 상품을 찾을 수 없습니다.");
+            return;
+        }
+
+        System.out.printf("\n%s | %,d원 | %s | 재고: %d개%n",
+                target.getName(),
+                target.getPrice(),
+                target.getDescription(),
+                target.getStock()
+                         );
+        System.out.println("삭제하시겠습니까?");
+        System.out.println("1. 확인    2. 취소");
+        System.out.print("\n번호를 입력하세요: ");
+
+        int confirm = scanner.nextInt();
+        if (confirm == 1) {
+            Category category = findCategoryByProduct(target);
+            if (category != null) {
+                category.removeProduct(target);
+            }
+            cart.removeItemByProduct(target);
+            System.out.println("상품이 삭제되었습니다.");
+        } else {
+            System.out.println("삭제가 취소되었습니다.");
+        }
+    }
+
+    // ── 공통 검색 유틸 ───────────────────────────────────
+
+    private Product findProductByName(String name) {
+        for (Category category : categories) {
+            Product found = category.findByName(name);
+            if (found != null) {
+                return found;
+            }
+        }
+        return null;
+    }
+
+    private Category findCategoryByProduct(Product product) {
+        for (Category category : categories) {
+            if (category.getProducts().contains(product)) {
+                return category;
+            }
+        }
+        return null;
     }
 
     // ── 카테고리 메뉴 ────────────────────────────────────

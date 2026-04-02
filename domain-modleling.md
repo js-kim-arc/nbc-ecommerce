@@ -11,9 +11,6 @@
 Product는 커머스 플랫폼에서 판매 가능한 하나의 상품을 표현하며,
 상품명·가격·설명·재고수량이라는 속성을 하나의 객체로 응집시켜 일관성 있게 관리하는 책임을 가진다.
 
-Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
-출력 형식 결정이나 입력 흐름 제어는 담당하지 않는다.
-
 ### 속성
 - `name`        : 상품명
 - `price`       : 가격 (단위: 원)
@@ -26,20 +23,22 @@ Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
 - `getPrice()`       : 가격 반환
 - `getDescription()` : 설명 반환
 - `getStock()`       : 재고 수량 반환
-- `setStock(int stock)` : 재고 수량 변경 (주문 확정 시 재고 차감에 사용)
+- `setStock(int stock)` : 재고 수량 변경 (주문 확정·관리자 수정 시 사용)
+- `setPrice(int price)` : 가격 변경 (관리자 수정 시 사용)
+- `setDescription(String description)` : 설명 변경 (관리자 수정 시 사용)
 
 ### 규칙
 - 상품명은 비어 있으면 안 된다.
 - 가격은 0 이상의 정수여야 한다.
 - 재고 수량은 0 이상의 정수여야 한다.
-- `setStock()`에 음수가 전달되면 변경을 무시하고 현재 재고를 유지한다.
+- `setStock()`·`setPrice()`에 음수가 전달되면 변경을 무시하고 현재 값을 유지한다.
 - Product는 자신이 속한 Category를 알지 못한다. (단방향 참조: Category → Product)
 
 ### 검증
 - `name`이 `null` 또는 blank이면 생성할 수 없다.
 - `price`가 음수이면 생성할 수 없다.
 - `stock`이 음수이면 생성할 수 없다.
-- `setStock()` 호출 시 전달값이 음수이면 재고를 변경하지 않는다.
+- `setStock()`·`setPrice()` 호출 시 전달값이 음수이면 변경하지 않는다.
 
 </details>
 
@@ -54,9 +53,6 @@ Product는 자신의 정보를 외부에 제공하는 역할에 집중하며,
 Category는 전자제품·식품처럼 의미 있는 기준으로 상품을 분류하고,
 CommerceSystem이 상품을 카테고리 단위로 탐색할 수 있도록 돕는 관리 역할.
 
-기존에 CommerceSystem이 직접 보유하던 `List<Product>` 책임을 Category가 위임받는다.
-CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한다.
-
 ### 속성
 - `name`     : 카테고리 이름
 - `products` : 카테고리에 속한 상품 목록 (`List<Product>`)
@@ -65,8 +61,9 @@ CommerceSystem은 이제 `List<Category>`를 통해 상품에 간접 접근한�
 - `Category(String name, List<Product> products)` : 카테고리 생성
 - `getName()`     : 카테고리 이름 반환
 - `getProducts()` : 상품 목록 반환
-- `addProduct(Product product)` : 상품 추가 (관리자 모드에서 사용)
-- `hasDuplicateName(String name)` : 동일 카테고리 내 중복 상품명 여부 반환
+- `addProduct(Product product)` : 상품 추가
+- `hasDuplicateName(String name)` : 중복 상품명 여부 반환
+- `findByName(String name)` : 상품명으로 상품 검색 (없으면 `null` 반환)
 
 ### 규칙
 - 카테고리 이름은 비어 있으면 안 된다.
@@ -120,20 +117,13 @@ Customer는 커머스 플랫폼에서 구매 활동을 하는 주체를 표현�
 
 사용자가 선택한 상품을 주문 전까지 임시로 보관하는 장바구니 단위를 모델링한다.
 
-### 설명
-Cart는  구매 의사가 있는 상품을 `CartItem` 단위로 담아두고,
-주문 확정 전까지 항목을 동적으로 추가·조회할 수 있도록 관리하는 책임을 가진다.
-
-Cart는 담긴 항목의 재고 검증을 선행하며,
-재고가 없는 상품은 담지 않는다.
-동일 상품이 중복 추가될 경우 새 항목을 만들지 않고 기존 항목의 수량을 합산한다.
-
 ### 속성
 - `items` : 장바구니에 담긴 항목 목록 (`List<CartItem>`)
 
 ### 행위
 - `Cart()` : 빈 장바구니 생성
-- `addItem(Product product)` : 상품을 장바구니에 추가 (재고 검증 선행, 중복 시 수량 합산)
+- `addItem(Product product)` : 상품 추가 (재고 검증 선행, 중복 시 수량 합산)
+- `removeItemByProduct(Product product)` : 특정 상품에 해당하는 항목 제거 (상품 삭제 시 연동)
 - `getItems()` : 장바구니 항목 목록 반환
 - `getTotalPrice()` : 장바구니 전체 총 금액 반환
 - `isEmpty()` : 장바구니가 비어 있는지 여부 반환
@@ -141,10 +131,10 @@ Cart는 담긴 항목의 재고 검증을 선행하며,
 
 ### 규칙
 - 재고가 0인 상품은 장바구니에 추가할 수 없다.
-- 동일 상품(`Product` 동일 참조)이 이미 담겨 있으면 수량을 1 증가시킨다.
+- 동일 상품이 이미 담겨 있으면 수량을 1 증가시킨다.
+- 카테고리에서 삭제된 상품은 장바구니에서도 자동 제거된다.
 - Cart는 CommerceSystem이 소유하고 관리한다.
-- Cart는 Product·Category를 직접 알지 못한다. (CartItem을 통해 간접 접근)
-- 총 금액은 `각 CartItem의 getTotalPrice()` 합산으로 계산한다.
+- 총 금액은 각 CartItem의 `getTotalPrice()` 합산으로 계산한다.
 
 </details>
 
@@ -241,6 +231,11 @@ CommerceSystem은 카테고리 목록을 소유하고, 사용자 입력을 처�
 - `confirmOrder()` : 장바구니 항목별 재고 검증 → 차감 → 장바구니 초기화
 - `cancelOrder()` : 장바구니 전체 초기화 → 주문 취소 메시지 출력
 - `showAdminLogin()` : 관리자 비밀번호 입력 → 인증 → 관리자 메뉴 진입 또는 복귀
+- `showAddProductMenu()` : 카테고리 선택 → 상품 정보 입력 → 카테고리에 추가
+- `showEditProductMenu()` : 상품명 검색 → 수정 항목 선택 → 값 변경
+- `showDeleteProductMenu()` : 상품명 검색 → 삭제 확인 → 카테고리·장바구니에서 제거
+- `findProductByName(String name)` : 전체 카테고리를 순회하며 상품명으로 상품 검색
+- `findCategoryByProduct(Product product)` : 상품이 속한 카테고리 반환
 
 ### 규칙
 - `List<Category>`는 생성자를 통해 외부에서 주입받는다.

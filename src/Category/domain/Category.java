@@ -26,6 +26,10 @@ public class Category {
         products.add(product);
     }
 
+    public void removeProduct(Product product) {
+        products.remove(product);
+    }
+
     public boolean hasDuplicateName(String name) {
         for (Product product : products) {
             if (product.getName().equals(name)) {
@@ -33,5 +37,14 @@ public class Category {
             }
         }
         return false;
+    }
+
+    public Product findByName(String name) {
+        for (Product product : products) {
+            if (product.getName().equals(name)) {
+                return product;
+            }
+        }
+        return null;
     }
 }
