@@ -17,11 +17,11 @@ public class CommerceSystem {
     private Cart cart;
     private Admin admin;
 
-    public CommerceSystem(List<Category> categories, List<Customer> customers) {
+    public CommerceSystem(List<Category> categories, List<Customer> customers, Admin admin) {
         this.categories = categories;
         this.customers = customers;
         this.cart = new Cart();
-        this.admin = new Admin("admin123");
+        this.admin = admin;  // 내부 생성 → 외부 주입
     }
 
     public List<Category> getCategories() { return categories; }
