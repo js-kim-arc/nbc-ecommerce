@@ -181,6 +181,43 @@ CartItem은 어떤 상품을 몇 개 담았는지를 하나의 단위로 응집�
 ---
 
 <details>
+<summary>Admin</summary>
+
+관리자 인증 및 관리자 모드 진입을 담당하는 도메인 단위를 모델링한다.
+
+### 설명
+Admin은 관리자 인증 시도 횟수를 추적하고, 인증 성공·실패·잠금 상태를 스스로 관리하며,
+일반 사용자 흐름과 관리자 흐름을 분리하는 역할을 수행한다.
+
+### 속성
+- `password`     : 관리자 비밀번호
+- `failCount`    : 현재 인증 실패 횟수
+- `MAX_FAIL`     : 최대 실패 허용 횟수 (상수, 기본값 3)
+
+### 행위
+- `Admin(String password)` : 관리자 생성 (비밀번호 설정)
+- `authenticate(String input)` : 입력값과 비밀번호 비교 후 성공/실패 여부 반환
+- `getFailCount()` : 현재 실패 횟수 반환
+- `isLocked()` : 최대 실패 횟수 초과 여부 반환
+- `resetFailCount()` : 실패 횟수 초기화 (메인 메뉴 복귀 시 호출)
+
+### 규칙
+- `password`는 비어 있으면 안 된다.
+- 인증 실패 시 `failCount`를 1 증가시킨다.
+- `failCount`가 `MAX_FAIL`에 도달하면 `isLocked() = true`를 반환한다.
+- 잠금 상태에서 메인 메뉴로 복귀 후 `resetFailCount()`를 호출해 초기화한다.
+- 빈 문자열 입력은 인증 실패로 처리한다.
+- Admin은 CommerceSystem이 소유하고 관리한다.
+
+### 검증
+- `password`가 `null` 또는 blank이면 생성할 수 없다.
+- `input`이 `null`이면 인증 실패로 처리한다.
+
+</details>
+
+---
+
+<details>
 <summary>CommerceSystem</summary>
 
 커머스 플랫폼의 비즈니스 흐름 전체를 관리하는 클래스.
@@ -193,25 +230,29 @@ CommerceSystem은 카테고리 목록을 소유하고, 사용자 입력을 처�
 - `categories` : 관리 대상 카테고리 목록 (`List<Category>`)
 - `customers`  : 관리 대상 고객 목록 (`List<Customer>`)
 - `cart`       : 장바구니 (`Cart`)
+- `admin`      : 관리자 인증 객체 (`Admin`)
 
 ### 행위
 - `CommerceSystem(List<Category> categories, List<Customer> customers)` : 초기화
 - `start()` : 메인 메뉴 출력 → 사용자 입력 → 분기 흐름 전체를 실행
 - `confirmOrder()` : 장바구니 항목별 재고 검증 → 차감 → 장바구니 초기화
 - `cancelOrder()` : 장바구니 전체 초기화 → 주문 취소 메시지 출력
+- `showAdminLogin()` : 관리자 비밀번호 입력 → 인증 → 관리자 메뉴 진입 또는 복귀
 
 ### 규칙
 - `List<Category>`는 생성자를 통해 외부에서 주입받는다.
 - `start()` 메서드가 입력·출력·분기의 모든 흐름을 담당한다.
 - 빈 리스트로 생성되어도 예외 없이 실행되어야 한다.
-- `Scanner`와 `Cart`는 CommerceSystem이 소유하고 관리한다.
+- `Scanner`·`Cart`·`Admin`은 CommerceSystem이 소유하고 관리한다.
 - `confirmOrder()` 내부에서 각 CartItem의 재고를 재검증한다.
 - 주문 시점에 재고가 부족한 상품은 주문에서 제외하고 경고 메시지를 출력한다.
 - 주문 확정 후 `cart.clear()`를 호출해 장바구니를 초기화한다.
 - `2. 메인으로 돌아가기` 선택 시 장바구니를 초기화하지 않고 메인 메뉴로 복귀한다.
 - `5. 주문 취소` 선택 시 `cart.clear()`를 호출하고 취소 메시지를 출력한다.
 - 장바구니가 비어 있는 상태에서 `5` 입력 시 경고 메시지를 출력하고 프로그램을 종료하지 않는다.
-- 주문 취소 후 메인 메뉴에서 `[ 주문 관리 ]` 섹션이 출력되지 않는다. (`cart.isEmpty() = true`)
+- 주문 취소 후 메인 메뉴에서 `[ 주문 관리 ]` 섹션이 출력되지 않는다.
+- `6` 입력 시 `showAdminLogin()`을 호출해 관리자 인증 흐름으로 진입한다.
+- 인증 3회 실패 시 `admin.resetFailCount()` 후 메인 메뉴로 복귀한다.
 
 </details>
 
@@ -276,6 +317,13 @@ Main은 도메인 객체가 아니다.
 - 담긴 상품과 수량을 하나의 단위로 응집시킨다.
 - 항목 총 금액 계산을 자신이 직접 책임진다.
 - 출력·주문·재고 차감에 필요한 데이터를 외부에 제공한다.
+
+---
+## Admin
+- 관리자 비밀번호를 보유하고 인증 시도를 처리한다.
+- 실패 횟수를 추적하고 잠금 여부를 외부에 제공한다.
+- 인증 성공·실패·잠금 상태를 스스로 관리한다.
+- 잠금 해제(초기화) 책임을 직접 가진다.
 
 ---
 
